@@ -50,7 +50,7 @@ function home(){
  app.innerHTML=`<small>✦ &nbsp; Carte napoletane &nbsp; ✦</small><h1>Piattino</h1>
  <div class="fan">${card(31,-31)}${card(18,31)}${card(22,-16)}${card(6,16)}${card(9)}</div>
  <button class="gold" onclick="setup()">Gioca adesso</button>
- <button onclick="show('<h2>Coming soon</h2><p>Presto potrai giocare con i tuoi amici.</p>')">Gioca con amici</button>
+ <button onclick="lan.menu()">Gioca con amici</button>
  <button onclick="funds()">Portafoglio · ${money(wallet)} ✎</button><button class="link" onclick="rules()">Come si gioca</button><footer>Solo monete virtuali</footer>`
 }
 function setup(){
@@ -93,7 +93,8 @@ function draw(b){
 }
 home()
 </script><script src="profile.js">
-</script></html>
+</script><script src="qr.js"></script><script src="lan.js"></script></html>
+
 
 
 

@@ -13,3 +13,4 @@ Immagini © Banca centrale europea · [Monete](https://www.ecb.europa.eu/euro/co
 Aprire il gioco su ogni dispositivo, poi scegliere Gioca con amici. Una persona crea il tavolo LAN e sceglie Invita con QR. Il secondo giocatore seleziona Entra in partita LAN e scansiona il primo QR. Chi ospita scansiona la risposta. Ripetere per ogni amico prima di iniziare. Non condividere i dati di connessione con estranei.
 
 WebRTC diretto senza servizi di segnalazione, STUN esterni o TURN. Le reti con isolamento dei dispositivi possono impedire la connessione. Tenere il gioco in primo piano. Una disconnessione durante il giro chiude il tavolo. Ogni giro parte dal saldo LAN configurato. Librerie QR e compressione incluse in qr.js, licenze in licenses.txt.
+Chi ospita sceglie la puntata minima in multipli di 0,10 €. Se il piatto scende sotto il minimo si può puntare soltanto tutto il residuo. Si salta chi non ha saldo sufficiente.

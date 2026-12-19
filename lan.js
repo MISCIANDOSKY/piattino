@@ -19,17 +19,18 @@ const lan=(()=>{
   app.innerHTML='<small>Stessa rete Wi-Fi</small><h2>Gioca con amici</h2><p>Da 2 a 15 persone. Tenete il gioco aperto su tutti i dispositivi.</p>'+btn('create','Crea partita LAN','gold')+btn('join','Entra in partita LAN')+btn('exit','Indietro','link')
  }
  function create(){
-  app.innerHTML='<small>Gioca con amici</small><h2>Crea partita LAN</h2><form id="config"><label>Ingresso per persona (€)<input id="ante" type="number" required min=".1" max="10000" step=".1" value="0.20"></label><label>Saldo virtuale per giocatore (€)<input id="stack" type="number" required min=".1" max="10000" step=".1" value="10.00"></label><p>Il saldo LAN è separato dal portafoglio personale.</p><button class="gold">Crea tavolo</button></form>'+btn('menu','Indietro','link')
+  app.innerHTML='<small>Gioca con amici</small><h2>Crea partita LAN</h2><form id="config"><label>Ingresso per persona (€)<input id="ante" type="number" inputmode="decimal" required min=".1" max="10000" step=".1" value="0.20"></label><label>Puntata minima (€)<input id="minimum" type="number" inputmode="decimal" required min=".10" max="10000" step=".10" value="0.10"></label><label>Saldo virtuale per giocatore (€)<input id="stack" type="number" inputmode="decimal" required min=".1" max="10000" step=".1" value="10.00"></label><p>Il saldo LAN è separato dal portafoglio personale.</p><button class="gold">Crea tavolo</button></form>'+btn('menu','Indietro','link')
   el('config').onsubmit=e=>{
    e.preventDefault()
    const ante=Math.round(+el('ante').value*100),stack=Math.round(+el('stack').value*100)
-   if(ante>=stack)return show('Il saldo deve superare l’ingresso.')
-   host=true;state={ante,stack,n:1,seq:0};lobby()
+   const minimum=Math.round(+el('minimum').value*100)
+   if(ante+minimum>stack)return show('Il saldo deve coprire ingresso e puntata minima.')
+   host=true;state={ante,minimum,stack,n:1,seq:0};lobby()
   }
  }
  function lobby(){
   stop();clearTimeout(timeout)
-  app.innerHTML='<small>Partita LAN · Sei G'+(me+1)+'</small><h2>Tavolo privato</h2><strong>'+state.n+' / 15 giocatori</strong><p>Ingresso '+money(state.ante)+' · Saldo LAN '+money(state.stack)+'</p>'+
+  app.innerHTML='<small>Partita LAN · Sei G'+(me+1)+'</small><h2>Tavolo privato</h2><strong>'+state.n+' / 15 giocatori</strong><p>Ingresso '+money(state.ante)+' · Minimo '+money(state.minimum)+' · Saldo LAN '+money(state.stack)+'</p>'+
    (host?((state.n<15?btn('invite','Invita con QR','gold'):'')+(state.n>1?btn('start','Inizia partita'):'<p>Invita almeno un amico.</p>')):'<p>In attesa che G1 avvii la partita…</p>')+btn('leave','Lascia tavolo','link')
  }
  function leave(){if(confirm('Uscire e chiudere il tavolo per tutti?'))exit()}
@@ -52,7 +53,7 @@ const lan=(()=>{
    try{msg=JSON.parse(e.data)}catch{return}
    if(host){if(msg.seq===state.seq)play(peers.indexOf(p)+1,msg.b);return}
    const s=msg?.state
-   if(!s||![s.n,msg.id,s.seq,s.ante,s.stack].every(Number.isSafeInteger)||s.n<2||s.n>15||msg.id<1||msg.id>=s.n)return
+   if(!s||![s.n,msg.id,s.seq,s.ante,s.minimum,s.stack].every(Number.isSafeInteger)||s.minimum<10||s.minimum%10||s.n<2||s.n>15||msg.id<1||msg.id>=s.n)return
    if(s.bal&&(!Array.isArray(s.bal)||s.bal.length!==s.n||![...s.bal,s.pot,s.turn].every(Number.isSafeInteger)||s.turn<0||s.turn>=s.n))return
    if(s.last&&(![s.last.i,s.last.b,s.last.by].every(Number.isSafeInteger)||s.last.i<0||s.last.i>39||s.last.by<0||s.last.by>=s.n))return
    me=msg.id;state=s
@@ -93,6 +94,7 @@ const lan=(()=>{
  async function display(data){
   const q=el('qr')
   await codeTools.QR.toCanvas(q,data,{errorCorrectionLevel:'L',width:720,margin:4})
+  q.removeAttribute('style')
   q.hidden=false
   q.insertAdjacentHTML('afterend','<details><summary>Copia dati di connessione</summary><textarea readonly id="outgoing" aria-label="Dati da condividere"></textarea></details>')
   el('outgoing').value=data
@@ -166,12 +168,12 @@ const lan=(()=>{
  }
  function play(id,b){
   const s=state
-  if(!s.bal||s.done||s.turn!==id||!Number.isSafeInteger(b)||b<10||b%10||b>Math.min(s.pot,s.bal[id]))return
+  if(!s.bal||s.done||s.turn!==id||!Number.isSafeInteger(b)||b<Math.min(s.minimum,s.pot)||b%10||b>Math.min(s.pot,s.bal[id]))return
   if(!cards.length)cards=Array.from({length:40},(_,i)=>i)
   const i=cards.splice(Math.floor(Math.random()*cards.length),1)[0],d=i%10>=5?b:-b
   s.pot-=d;s.bal[id]+=d;s.last={by:id,b,i};s.seq++
-  s.done=!s.pot||!s.bal.some(x=>x>=10)
-  if(!s.done)do{s.turn=(s.turn+1)%s.n}while(!s.bal[s.turn])
+  s.done=!s.pot||!s.bal.some(x=>x>=Math.min(s.minimum,s.pot))
+  if(!s.done)do{s.turn=(s.turn+1)%s.n}while(s.bal[s.turn]<Math.min(s.minimum,s.pot))
   sync()
  }
  function wager(b){
@@ -181,7 +183,7 @@ const lan=(()=>{
  function render(){
   const s=state,l=s.last
   count=s.n;pot=s.pot;turn=l?l.by:s.turn
-  const mine=s.bal[me],limit=Math.min(pot,mine)
+  const floor=Math.min(s.minimum,pot),mine=s.bal[me],limit=Math.min(pot,mine)
   app.innerHTML='<div class="row"><div><small>Piatto</small><strong>'+money(pot)+'</strong></div><div><small>Tu · G'+(me+1)+'</small><strong>'+money(mine)+'</strong></div></div><div class="table">'+seats()+'<div class="board" id="board">'+(l?card(l.i):'<span class="card back"></span>')+'</div><div class="stake" id="stake"></div></div><div id="result" aria-live="polite"></div><div id="controls"></div>'+btn('leave','Lascia tavolo','link')
   for(let i=0;i<count;i++){
    el('s'+i).textContent=i===me?'Tu':'G'+(i+1)
@@ -193,11 +195,11 @@ const lan=(()=>{
    el('s'+l.by).classList.remove('active')
    if(!s.done)el('s'+s.turn).classList.add('active')
    el('result').textContent='G'+(l.by+1)+' · '+el('board').firstChild.ariaLabel+' · '+(win?'+':'−')+money(l.b)
-  }else cash(s.ante)
+  }else cash(floor)
   const c=el('controls')
-  if(s.done){c.innerHTML=(pot?'Crediti esauriti':'Piatto svuotato')+(host?btn('start','Nuovo giro · Ripristina saldi','gold'):' · Attendi G1');return}
-  if(s.turn!==me){c.textContent='Tocca a G'+(s.turn+1);return}
-  c.innerHTML='<form id="lanbet"><label>Tocca a te · Puntata (€)<input id="amount" type="number" min=".10" step=".10" required max="'+limit/100+'" value="'+(Math.min(limit,s.ante)/100).toFixed(2)+'"></label><div class="row"><button class="gold">Punta</button><button type="button" id="all" '+(mine<pot?'disabled':'')+'>Piattino</button></div></form>'
+  if(s.done){c.innerHTML=(pot?'Nessun saldo copre la puntata':'Piatto svuotato')+(host?btn('start','Nuovo giro · Ripristina saldi','gold'):' · Attendi G1');return}
+  if(s.turn!==me){c.textContent='Tocca a G'+(s.turn+1)+' · Minimo '+money(floor);return}
+  c.innerHTML='<form id="lanbet"><label>Tocca a te · '+(pot<s.minimum?'Solo piattino':'Minimo '+money(floor))+'<input id="amount" type="number" inputmode="decimal" min="'+floor/100+'" step=".10" required max="'+limit/100+'" value="'+(floor/100).toFixed(2)+'"></label><div class="row"><button class="gold">Punta</button><button type="button" id="all" '+(mine<pot?'disabled':'')+'>Piattino</button></div></form>'
   el('all').onclick=()=>wager(pot)
   el('amount').oninput=e=>{if(e.target.validity.valid)cash(Math.round(e.target.value*100))}
   el('lanbet').onsubmit=e=>{e.preventDefault();wager(Math.round(el('amount').value*100))}

@@ -13,26 +13,33 @@ const lan=(()=>{
  }
  function menu(){
   reset()
-  app.innerHTML='<small>Codice di 6 cifre</small><h2>Gioca con amici</h2><p>Da 2 a 15 persone. Serve Internet per collegarsi tramite PeerJS. Tenete il gioco aperto.</p>'+btn('create','Crea partita','gold')+btn('join','Entra in partita')+btn('exit','Indietro','link')
+  if(!cleanNick(localNick))return personal(menu)
+  app.innerHTML='<h2>Gioca con amici</h2>'+btn('roomMenu','Partita LAN','gold')+btn('soon','Partita multiplayer')+btn('exit','Indietro','link')
+ }
+ function soon(){show('<h2>Coming soon</h2>')}
+ function roomMenu(){
+  reset()
+  app.innerHTML='<small>Da 2 a 15 giocatori</small><h2>Partita LAN</h2>'+btn('create','Crea partita','gold')+btn('join','Entra in partita')+btn('menu','Indietro','link')
  }
  function create(){
-  app.innerHTML='<small>Gioca con amici</small><h2>Crea partita</h2><form id="config"><label>Ingresso per persona (€)<input id="ante" type="number" inputmode="decimal" required min=".1" max="10000" step=".1" value="0.20"></label><label>Puntata minima (€)<input id="minimum" type="number" inputmode="decimal" required min=".10" max="10000" step=".10" value="0.10"></label><label>Saldo virtuale per giocatore (€)<input id="stack" type="number" inputmode="decimal" required min=".1" max="10000" step=".1" value="10.00"></label><label>Numero massimo di giocatori<input id="limit" type="number" min="2" max="15" step="1" required value="15" inputmode="numeric"></label><p>Il saldo del tavolo è separato dal portafoglio personale.</p><button class="gold">Crea tavolo</button></form>'+btn('menu','Indietro','link')
+  app.innerHTML='<small>Gioca con amici</small><h2>Crea partita</h2><form id="config"><label>Ingresso per persona (€)<input id="ante" type="number" inputmode="decimal" required min=".1" max="10000" step=".1" value="0.20"></label><label>Puntata minima (€)<input id="minimum" type="number" inputmode="decimal" required min=".10" max="10000" step=".10" value="0.10"></label><label>Saldo virtuale per giocatore (€)<input id="stack" type="number" inputmode="decimal" required min=".1" max="10000" step=".1" value="10.00"></label><label>Numero massimo di giocatori<input id="limit" type="number" min="2" max="15" step="1" required value="15" inputmode="numeric"></label><p>Il saldo del tavolo è separato dal portafoglio personale.</p><button class="gold">Crea tavolo</button></form>'+btn('roomMenu','Indietro','link')
   el('config').onsubmit=e=>{
    e.preventDefault()
    const ante=Math.round(+el('ante').value*100),stack=Math.round(+el('stack').value*100)
    const minimum=Math.round(+el('minimum').value*100)
    if(ante+minimum>stack)return show('Il saldo deve coprire ingresso e puntata minima.')
-   host=true;state={ante,minimum,stack,limit:+el('limit').value,n:1,seq:0};openRoom()
+   host=true;state={players:[localNick],ante,minimum,stack,limit:+el('limit').value,n:1,seq:0};openRoom()
   }
  }
  function lobby(){
   clearTimeout(timeout)
-  app.innerHTML='<small>Sei G'+(me+1)+' · Codice tavolo</small><h2 id="room">'+code+'</h2><strong>'+state.n+' / '+state.limit+' giocatori</strong><p>Ingresso '+money(state.ante)+' · Minimo '+money(state.minimum)+' · Saldo '+money(state.stack)+'</p>'+
+  app.innerHTML='<small>Sei G'+(me+1)+' · Codice tavolo</small><h2 id="room">'+code+'</h2><strong>'+state.n+' / '+state.limit+' giocatori</strong><p id="roster"></p><p>Ingresso '+money(state.ante)+' · Minimo '+money(state.minimum)+' · Saldo '+money(state.stack)+'</p>'+
    (host?'<p>Comunica il codice solo ai tuoi amici.</p>'+(state.n>1?btn('start','Inizia partita','gold'):'<p>In attesa di un amico…</p>'):'<p>In attesa che G1 avvii la partita…</p>')+btn('leave','Lascia tavolo','link')
+  el('roster').textContent=state.players.map((n,i)=>n+(i===me?' (tu)':'')).join(' · ')
  }
  function leave(){if(confirm('Uscire e chiudere il tavolo per tutti?'))exit()}
  function join(){
-  app.innerHTML='<small>Gioca con amici</small><h2>Entra al tavolo</h2><form id="enter"><label>Codice di 6 cifre<input autocomplete="off" id="pin" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required placeholder="000000"></label><button class="gold">Entra</button></form>'+btn('menu','Indietro','link')
+  app.innerHTML='<small>Gioca con amici</small><h2>Entra al tavolo</h2><form id="enter"><label>Codice di 6 cifre<input autocomplete="off" id="pin" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required placeholder="000000"></label><button class="gold">Entra</button></form>'+btn('roomMenu','Indietro','link')
   el('enter').onsubmit=e=>{e.preventDefault();host=false;openRoom(el('pin').value)}
  }
  function fail(message){
@@ -54,7 +61,7 @@ const lan=(()=>{
    if(host){clearTimeout(timeout);lobby()}
    else{
     el('step').textContent='Collegamento al tavolo '+code+'…'
-    attach(client.connect(room,{reliable:true,serialization:'json'}))
+    attach(client.connect(room,{reliable:true,serialization:'json',metadata:{nick:localNick}}))
    }
   })
   client.on('connection',ch=>{
@@ -78,7 +85,7 @@ const lan=(()=>{
   })
   function attach(ch){
    if(!ch)return fail('Impossibile contattare il tavolo.')
-   const p={ch}
+   const p={ch,nick:cleanNick(ch.metadata?.nick)}
    ch.on('open',()=>{
     if(!active())return ch.close()
     if(host&&(state.bal||peers.length>=state.limit-1)){
@@ -104,6 +111,7 @@ const lan=(()=>{
  }
  function send(p,obj){if(p.ch.open)p.ch.send(obj)}
  function sync(){
+  state.players=[state.players[0],...peers.map((p,i)=>p.nick||'G'+(i+2))]
   peers.forEach((p,i)=>send(p,{id:i+1,state}))
   if(state.bal)render();else lobby()
  }
@@ -114,6 +122,7 @@ const lan=(()=>{
    if(!s||![s.n,msg.id,s.seq,s.ante,s.minimum,s.stack].every(Number.isSafeInteger)||s.minimum<10||s.minimum%10||s.n<2||s.n>15||msg.id<1||msg.id>=s.n)return
    if(s.bal&&(!Array.isArray(s.bal)||s.bal.length!==s.n||![...s.bal,s.pot,s.turn].every(Number.isSafeInteger)||s.turn<0||s.turn>=s.n))return
    if(s.last&&(![s.last.i,s.last.b,s.last.by].every(Number.isSafeInteger)||s.last.i<0||s.last.i>39||s.last.by<0||s.last.by>=s.n))return
+   s.players=Array.from({length:s.n},(_,i)=>cleanNick(s.players?.[i])||'G'+(i+1))
    me=msg.id;state=s
    clearTimeout(timeout)
    if(state.bal)render();else lobby()
@@ -145,7 +154,11 @@ const lan=(()=>{
   const floor=Math.min(s.minimum,pot),mine=s.bal[me],limit=Math.min(pot,mine)
   app.innerHTML='<div class="row"><div><small>Piatto</small><strong>'+money(pot)+'</strong></div><div><small>Tu · G'+(me+1)+'</small><strong>'+money(mine)+'</strong></div></div><div class="table">'+seats()+'<div class="board" id="board">'+(l?card(l.i):'<span class="card back"></span>')+'</div><div class="stake" id="stake"></div></div><div id="result" aria-live="polite"></div><div id="controls"></div>'+btn('leave','Lascia tavolo','link')
   for(let i=0;i<count;i++){
-   el('s'+i).textContent=i===me?'Tu':'G'+(i+1)
+   const seat=el('s'+i)
+   seat.title=s.players[i]
+   const chars=Array.from(seat.title)
+   seat.textContent=i===me?'Tu':chars.length>6?chars.slice(0,5).join('')+'…':seat.title
+   if(i!==me&&chars.length>4)seat.style.fontSize='2.9cqw'
    el('s'+i).classList.toggle('active',!s.done&&i===s.turn)
   }
   if(l){
@@ -153,17 +166,17 @@ const lan=(()=>{
    transfer(l.b,win)
    el('s'+l.by).classList.remove('active')
    if(!s.done)el('s'+s.turn).classList.add('active')
-   el('result').textContent='G'+(l.by+1)+' · '+el('board').firstChild.ariaLabel+' · '+(win?'+':'−')+money(l.b)
+   el('result').textContent=s.players[l.by]+' · '+el('board').firstChild.ariaLabel+' · '+(win?'+':'−')+money(l.b)
   }else cash(floor)
   const c=el('controls')
   if(s.done){c.innerHTML=(pot?'Nessun saldo copre la puntata':'Piatto svuotato')+(host?btn('start','Nuovo giro · Ripristina saldi','gold'):' · Attendi G1');return}
-  if(s.turn!==me){c.textContent='Tocca a G'+(s.turn+1)+' · Minimo '+money(floor);return}
+  if(s.turn!==me){c.textContent='Tocca a '+s.players[s.turn]+' · Minimo '+money(floor);return}
   c.innerHTML='<form id="lanbet"><label>Tocca a te · '+(pot<s.minimum?'Solo piattino':'Minimo '+money(floor))+'<input id="amount" type="number" inputmode="decimal" min="'+floor/100+'" step=".10" required max="'+limit/100+'" value="'+(floor/100).toFixed(2)+'"></label><div class="row"><button class="gold">Punta</button><button type="button" id="all" '+(mine<pot?'disabled':'')+'>Piattino</button></div></form>'
   el('all').onclick=()=>wager(pot)
   el('amount').oninput=e=>{if(e.target.validity.valid)cash(Math.round(e.target.value*100))}
   el('lanbet').onsubmit=e=>{e.preventDefault();wager(Math.round(el('amount').value*100))}
  }
- return {menu,create,join,start,exit,leave}
+ return {menu,roomMenu,soon,create,join,start,exit,leave}
 })()
 
 

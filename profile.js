@@ -13,7 +13,7 @@ function finishUpdate(){
  location.reload()
 }
 function profile(){
- show('<h2>Profilo</h2><button class="gold" id="check">Cerca nuova versione</button><p role="status" id="status"></p>')
+ show('<h2>Profilo</h2><button onclick="personal()">Informazioni personali</button><button class="gold" id="check">Cerca nuova versione</button><p role="status" id="status"></p>')
  el('check').onclick=checkUpdate
  if(reloadPending)finishUpdate()
 }
@@ -52,3 +52,26 @@ if(sessionStorage.getItem('updated')){
  show('<h2>Profilo</h2><p>Nuova versione installata.</p>')
 }
 window.pendingVersion=()=>reloadPending
+
+let localNick=''
+try{localNick=localStorage.getItem('piattinoNickname')||''}catch{}
+function cleanNick(value){
+ return typeof value==='string'?value.replace(/[\x00-\x1f\u202a-\u202e\u2066-\u2069]/g,'').trim().replace(/\s+/g,' ').slice(0,16):''
+}
+function personal(next){
+ const html='<small>Profilo</small><h2>Informazioni personali</h2><form id="personal"><label>Nickname<input id="nickname" autocomplete="nickname" maxlength="16" required placeholder="Scegli un nome"></label><p>Gli amici vedranno questo nome al tavolo.</p><button class="gold">'+(next?'Salva e continua':'Salva')+'</button></form>'
+ if(el('modal').open)el('info').innerHTML=html
+ else show(html)
+ const field=el('nickname')
+ field.value=localNick
+ field.oninput=()=>field.setCustomValidity('')
+ el('personal').onsubmit=e=>{
+  e.preventDefault()
+  const nick=cleanNick(field.value)
+  if(!nick){field.setCustomValidity('Inserisci un nickname.');field.reportValidity();return}
+  localNick=nick
+  try{localStorage.setItem('piattinoNickname',nick)}catch{}
+  el('modal').close()
+  if(next)next()
+ }
+}

@@ -90,3 +90,14 @@ html:has(#gameView.turned),body:has(#gameView.turned){overflow:clip;overscroll-b
  #gameView:not(.turned) #app:has(.leaveTable){grid-template-rows:auto auto 1fr auto auto;min-height:calc(100svh - 55px);padding-top:24px}
  #gameView:not(.turned) #app:has(.leaveTable) .table{grid-row:1/6}
 }
+/* Spaziatura del tavolo amici */
+#gameView #app:has(.leaveTable):has(.table)>.row:first-child{padding-top:12px}
+#gameView #app:has(.table)>.leaveTable{padding:5px 0 2px;margin:0 0 0 auto;align-self:end}
+#gameView #app:has(.leaveTable):has(.table)::after{margin:2px 0 0 auto;align-self:end}
+@media(orientation:portrait){
+ #gameView.turned:has(.leaveTable){padding-right:max(6px,env(safe-area-inset-top));padding-bottom:max(4px,env(safe-area-inset-right))}
+ #gameView.turned #app:has(.leaveTable):has(.table){max-width:none;min-height:calc(100vw - 55px - max(4px,env(safe-area-inset-right)))}
+}
+@media(orientation:landscape){
+ #gameView:not(.turned) #app:has(.leaveTable):has(.table){width:100%;max-width:none;padding-right:6px;padding-bottom:4px;min-height:calc(100svh - 46px - env(safe-area-inset-top) - env(safe-area-inset-bottom))}
+}

@@ -22,3 +22,4 @@ main:has(.table){width:min(96vw,470px);padding:33px 16px}
  main:has(.table)>:not(.table),main:has(.table):after{grid-column:2}
 }
 @media(max-width:849px){main:has(.table) button,main:has(.table) input{padding:10px}main:has(.table) footer{margin-top:0}#controls{min-height:123px}#result{min-height:40px}}
+body{padding-top:46px}#profile{position:absolute;top:21px;right:26px;display:flex;align-items:center;gap:7px;width:auto;padding:7px 14px;border-radius:22px;font-size:14px;color:#ffe4a0;z-index:3}#status:empty{display:none}

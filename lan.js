@@ -2,6 +2,8 @@ const lan=(()=>{
  let host,peers=[],pending,state,me,stream,cards,timeout
  const btn=(name,label,style='')=>'<button class="'+style+'" onclick="lan.'+name+'()">'+label+'</button>'
  function stop(){
+  cameraRun++
+  if(el('cam')){el('cam').hidden=true;el('cam').srcObject=null;el('cameraTools').hidden=true}
   stream?.getTracks().forEach(t=>t.stop());stream=null
  }
  function reset(){
@@ -89,7 +91,7 @@ const lan=(()=>{
   return codeTools.pack(p.pc.localDescription.sdp)
  }
  function panel(title,tip,scan){
-  app.innerHTML='<small>Connessione LAN</small><h2>'+title+'</h2><p>'+tip+'</p><canvas hidden id="qr"></canvas><div id="reader">'+(scan?btn('scan',scan,'gold')+'<video id="cam" muted playsinline hidden></video><details><summary>Incolla dati di connessione</summary><textarea id="incoming" aria-label="Dati ricevuti"></textarea>'+btn('paste','Collega')+'</details>':'')+'</div><p id="feedback" role="status"></p>'+btn('cancel','Annulla','link')
+  app.innerHTML='<small>Connessione LAN</small><h2>'+title+'</h2><p>'+tip+'</p><canvas hidden id="qr"></canvas><div id="reader">'+(scan?'<button id="scanNow" class="gold" onclick="lan.scan()">'+scan+'</button>'+'<video id="cam" muted playsinline hidden></video><div id="cameraTools" hidden></div><label class="photoPick">Leggi QR da immagine<input type="file" accept="image/*" onchange="lan.photo(this)"></label><details><summary>Incolla dati di connessione</summary><textarea id="incoming" aria-label="Dati ricevuti"></textarea>'+btn('paste','Collega')+'</details>':'')+'</div><p id="feedback" role="status"></p>'+btn('cancel','Annulla','link')
  }
  async function display(data){
   const q=el('qr')
@@ -138,26 +140,83 @@ const lan=(()=>{
    if(p===pending)timeout=setTimeout(()=>lost(p),90000)
   }catch{if(p===pending){cancel();show('Invito non valido o scaduto. Riprova con un nuovo QR.')}}
  }
- async function scan(){
-  const video=el('cam'),canvas=document.createElement('canvas'),ctx=canvas.getContext('2d',{willReadFrequently:true})
+ let cameraRun=0
+ function decode(source,w,h){
+  if(!w||!h)return
+  const canvas=document.createElement('canvas'),scale=Math.min(1,1600/Math.max(w,h))
+  canvas.width=Math.round(w*scale);canvas.height=Math.round(h*scale)
+  const ctx=canvas.getContext('2d',{willReadFrequently:true})
+  ctx.drawImage(source,0,0,canvas.width,canvas.height)
+  return codeTools.jsQR(ctx.getImageData(0,0,canvas.width,canvas.height).data,canvas.width,canvas.height,{inversionAttempts:'dontInvert'})?.data
+ }
+ async function photo(input){
+  const file=input.files[0]
+  if(!file)return
   stop()
+  const url=URL.createObjectURL(file)
   try{
-   const media=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1280}}})
-   if(!video.isConnected){media.getTracks().forEach(t=>t.stop());return}
+   const img=new Image()
+   img.src=url;await img.decode()
+   if(!input.isConnected)return
+   const data=decode(img,img.naturalWidth,img.naturalHeight)
+   if(!data)throw Error()
+   receive(data)
+  }catch{if(input.isConnected)el('feedback').textContent='QR illeggibile. Ritaglia la schermata intorno al QR lasciando il bordo bianco.'}
+  finally{URL.revokeObjectURL(url);input.value=''}
+ }
+ async function scan(deviceId){
+  stop()
+  const run=cameraRun,video=el('cam'),feedback=el('feedback')
+  feedback.textContent=''
+  try{
+   const media=await navigator.mediaDevices.getUserMedia({video:{
+    ...(deviceId?{deviceId:{exact:deviceId}}:{facingMode:{ideal:'environment'}}),
+    width:{ideal:1920},height:{ideal:1080}
+   }})
+   if(!video.isConnected||run!==cameraRun){media.getTracks().forEach(t=>t.stop());return}
    stream=media;video.srcObject=media;video.hidden=false;await video.play()
-   el('qr').hidden=true;video.scrollIntoView({block:'center'})
+   if(stream!==media)return
+   const track=media.getVideoTracks()[0],tools=el('cameraTools')
+   tools.hidden=false;tools.innerHTML='<p>Inquadra tutto il QR con il bordo bianco. Se è sfocato, allontana lentamente il telefono.</p>'
+   el('qr').hidden=true
+   el('scanNow').textContent='Riavvia fotocamera'
+   video.scrollIntoView({block:'center'})
+   const modes=track.getCapabilities?.().focusMode||[]
+   const focus=mode=>track.applyConstraints({advanced:[{focusMode:mode}]}).catch(()=>{})
+   if(modes.includes('continuous'))await focus('continuous')
+   if(stream!==media)return
+   if(modes.includes('single-shot')){
+    const button=document.createElement('button')
+    button.textContent='Metti a fuoco'
+    button.onclick=async()=>{
+     await focus('single-shot')
+     if(modes.includes('continuous'))setTimeout(()=>{if(stream===media)focus('continuous')},1200)
+    }
+    tools.append(button)
+   }
+   navigator.mediaDevices.enumerateDevices?.().then(list=>{
+    if(stream!==media)return
+    const cams=list.filter(d=>d.kind==='videoinput'&&d.deviceId)
+    if(cams.length<2)return
+    const select=document.createElement('select')
+    select.setAttribute('aria-label','Cambia fotocamera')
+    select.add(new Option('Cambia fotocamera',''))
+    cams.forEach((d,i)=>select.add(new Option(d.label||'Fotocamera '+(i+1),d.deviceId)))
+    select.onchange=()=>{if(select.value)scan(select.value)}
+    tools.prepend(select)
+   }).catch(()=>{})
    function read(){
     if(stream!==media||!video.isConnected)return
-    canvas.width=video.videoWidth;canvas.height=video.videoHeight
-    if(canvas.width&&canvas.height){
-     ctx.drawImage(video,0,0)
-     const qr=codeTools.jsQR(ctx.getImageData(0,0,canvas.width,canvas.height).data,canvas.width,canvas.height,{inversionAttempts:'dontInvert'})
-     if(qr){stop();video.hidden=true;receive(qr.data);return}
-    }
-    setTimeout(read,180)
+    let data
+    try{if(video.readyState>=2)data=decode(video,video.videoWidth,video.videoHeight)}catch{}
+    if(data?.startsWith('PT1')){stop();receive(data);return}
+    setTimeout(read,220)
    }
    read()
-  }catch{stop();if(el('feedback'))el('feedback').textContent='Consenti la fotocamera oppure incolla i dati di connessione.'}
+  }catch{
+   if(run!==cameraRun)return
+   stop();feedback.textContent='Fotocamera non disponibile. Riprova o scegli una schermata del QR.'
+  }
  }
  function start(){
   if(!host||state.n<2||pending)return
@@ -204,6 +263,6 @@ const lan=(()=>{
   el('amount').oninput=e=>{if(e.target.validity.valid)cash(Math.round(e.target.value*100))}
   el('lanbet').onsubmit=e=>{e.preventDefault();wager(Math.round(el('amount').value*100))}
  }
- return {menu,create,join,invite,start,scan,paste,cancel,exit,leave}
+ return {menu,create,join,invite,start,scan,photo,paste,cancel,exit,leave}
 })()
 

@@ -1,0 +1,24 @@
+main:after{content:"Powered by Misciandosky";display:block;font:600 12px system-ui;letter-spacing:1.2px;color:#edce8f;margin-top:12px}
+main:has(.table){width:min(96vw,470px);padding:33px 16px}
+.table{position:relative;width:min(78vw,40svh,380px);aspect-ratio:1;margin:31px auto;border-radius:50%;background:radial-gradient(#22956d,#086449 60%,#003527 70%);box-shadow:0 0 0 2px #dca158,0 0 0 8px #65341e,0 0 0 11px #a56339,0 0 0 13px #432513,0 17px 26px #001b18;container-type:inline-size}
+.table:before{content:'';position:absolute;inset:10%;border-radius:50%;border:1px dashed #ffda8b77}
+.seat,.stake,.table .board{position:absolute;transform:translate(-50%,-50%);margin:0}
+.seat{width:15cqw;aspect-ratio:1;display:grid;place-items:center;background:linear-gradient(#164c47,#092e2c);border-radius:50%;border:2px solid #c39657;font:bold 3.6cqw system-ui;box-shadow:0 3px 6px #0008}
+.active{color:#402207;background:linear-gradient(#fff0b0,#efac39);border-color:#fff8cc;box-shadow:0 0 14px #ffa72b}
+.table .board{left:34%;top:50%;font-size:29cqw}
+.stake{left:67%;top:50%;width:32%;font:bold 4.7cqw system-ui;z-index:2;text-shadow:0 2px 3px #000}
+.cash{display:flex;align-items:center;justify-content:center;filter:drop-shadow(0 3px 2px #0006);margin-bottom:6px}
+.cash img{width:18cqw;aspect-ratio:1;border-radius:50%;object-fit:cover;clip-path:circle(47%)}
+.cash img.note{width:27cqw;aspect-ratio:auto;clip-path:none;border-radius:0}
+.cash img+img{margin-left:-11cqw}
+.cash img.note+img{margin-left:-18cqw}
+#result{font-size:15px;margin-top:0}
+#play label{margin:0;font-size:14px}
+#controls{min-height:145px}
+#controls p{margin:0;padding:14px 0}
+@media(min-width:850px){
+ main:has(.table){width:min(93vw,1020px);display:grid;grid-template-columns:55% 40%;gap:0 5%;align-items:center}
+ .table{grid-column:1;grid-row:1/8;width:min(41vw,70svh,470px)}
+ main:has(.table)>:not(.table),main:has(.table):after{grid-column:2}
+}
+@media(max-width:849px){main:has(.table) button,main:has(.table) input{padding:10px}main:has(.table) footer{margin-top:0}#controls{min-height:123px}#result{min-height:40px}}

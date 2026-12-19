@@ -21,7 +21,7 @@ p{line-height:1.55}label{display:block;margin:18px 0 6px}option{background:#053d
 strong{font: bold 27px Georgia;display:block;margin-top:6px}
 #result{min-height:50px;margin:6px 0;font-weight:bold}footer{opacity:.8;font-size:13px;margin-top:14px}
 dialog{background:#073e35;color:ivory;border:1px solid #e7bd72;border-radius:18px;width:min(88vw,390px);padding:24px}dialog::backdrop{background:#001b18bb}
-</style>
+</style><link rel="stylesheet" href="table.css"><script src="table.js"></script>
 <main id="app"></main><dialog id="modal"><div id="info"></div><form method="dialog"><button class="gold">Chiudi</button></form></dialog>
 <script>
 const el=id=>document.getElementById(id), app=el('app')
@@ -63,22 +63,23 @@ function setup(){
 }
 function start(){if(wallet<fee)return setup();pot=count*fee;save(wallet-fee);deck=[];turn=0;last=fee
  app.innerHTML=`<div class="row"><div><small>Piatto</small><strong id="pot"></strong></div><div><small>Portafoglio</small><strong id="net"></strong></div></div>
- <div class="board" id="board"><span class="card back"></span></div>
+ <div class="table">${seats()}<div class="board" id="board"><span class="card back"></span></div><div class="stake" id="stake"></div></div>
  <div aria-live="polite" id="result">Tocca a te</div><div id="controls"></div>
  <div class="row"><button class="link" onclick="home()">Esci</button><button class="link" onclick="rules()">Regole</button></div><footer>${count} giocatori · Ingresso ${money(fee)} · Crediti virtuali</footer>`
- refresh();bet()}
+ refresh();bet();cash(fee)}
 function refresh(){el('pot').textContent=money(pot);el('net').textContent=money(wallet)}
 function bet(){
  if(wallet<10){el('controls').innerHTML='Credito esaurito<button onclick="home()">Torna al menu</button>';return}
  el('controls').innerHTML=`<form id="play"><label>Puntata in euro · Scatti da 0,10<input id="amount" required type="number" min=".10" step=".10" max="${Math.min(wallet,pot)/100}" value="${(Math.min(last,pot,wallet)/100).toFixed(2)}"></label>
  <div class="row"><button class="gold">Punta</button><button type="button" ${wallet<pot?"disabled":""} onclick="draw(pot)">Piattino</button></div></form>`
+ el('amount').oninput=e=>{if(e.target.validity.valid)cash(Math.round(e.target.value*100))}
  el('play').onsubmit=e=>{e.preventDefault();last=Math.round(el('amount').value*100);draw(last)}
 }
 function draw(b){
  if(!Number.isSafeInteger(b)||b<10||b%10||b>pot||(!turn&&b>wallet))return
  if(!deck.length)deck=Array.from({length:40},(_,i)=>i)
  const i=deck.splice(Math.floor(Math.random()*deck.length),1)[0],v=i%10+1,delta=v>=6?b:-b
- pot-=delta;if(!turn)save(wallet+delta)
+ transfer(b,delta>0);pot-=delta;if(!turn)save(wallet+delta)
  refresh();el('board').innerHTML=card(i)
  el('board').animate([{transform:'scaleX(.1)'},{transform:'scaleX(1)'}],{duration:240})
  el('result').innerHTML=(turn?'CPU '+turn:'Tu')+' · '+el('board').firstChild.ariaLabel+' ('+v+')<br>'+(delta>0?'+':'−')+money(b)
@@ -92,3 +93,4 @@ function draw(b){
 home()
 if('serviceWorker' in navigator && location.protocol!='file:')navigator.serviceWorker.register('./sw.js')
 </script></html>
+

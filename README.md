@@ -7,3 +7,4 @@ Per giocare offline apri il sito una volta connesso e installalo dal menu del br
 
 Mazzo di Florixc, [Carte napoletane al completo](https://commons.wikimedia.org/wiki/File:Carte_napoletane_al_completo.jpg), pubblico dominio. Le singole carte sono visualizzate tramite CSS.
 
+Immagini © Banca centrale europea · [Monete](https://www.ecb.europa.eu/euro/coins/common/html/index.it.html) · [Banconote](https://www.ecb.europa.eu/euro/banknotes/current/denominations/html/index.it.html). Le immagini mostrano fino a tre tagli rappresentativi. Fa fede la cifra indicata. Powered by Misciandosky.

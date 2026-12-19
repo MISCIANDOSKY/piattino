@@ -23,26 +23,19 @@ main:has(.table){width:min(96vw,470px);padding:33px 16px}
 }
 @media(max-width:849px){main:has(.table) button,main:has(.table) input{padding:10px}main:has(.table) footer{margin-top:0}#controls{min-height:123px}#result{min-height:40px}}
 body{padding-top:46px}#profile{position:absolute;top:21px;right:26px;display:flex;align-items:center;gap:7px;width:auto;padding:7px 14px;border-radius:22px;font-size:14px;color:#ffe4a0;z-index:3}#status:empty{display:none}
-#qr,#cam{width:min(100%,360px);height:auto;border-radius:10px}textarea{width:100%;height:72px;font-size:16px}summary{cursor:pointer;padding:12px}#feedback{color:#ffdc89}
 
 /* Layout fluido e aree sicure dei dispositivi mobili */
 html{ -webkit-text-size-adjust:100% }
 body{grid-template-columns:minmax(0,1fr);padding:calc(46px + env(safe-area-inset-top)) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 #profile{top:calc(21px + env(safe-area-inset-top));right:calc(26px + env(safe-area-inset-right))}
 main,main:has(.table),form,details,#reader{min-width:0;max-width:100%;overflow-wrap:anywhere}
-#qr,#cam{width:100%;max-width:min(100%,360px);height:auto;margin:8px auto}
-#qr:not([hidden]),#cam:not([hidden]){display:block}
-#cam{max-height:52svh;object-fit:contain}
 input,select,textarea,button{min-width:0;max-width:100%;touch-action:manipulation}
 @media(max-width:480px){
  h2{font-size:clamp(28px,8.5vw,38px)}
  main{width:94vw;padding:32px 12px}
- #app:has(#qr) p{font-size:15px;line-height:1.35}
- #app:has(#qr) h2{margin-bottom:10px}
  .fan{font-size:min(25vw,16svh)}
 }
 @media(orientation:landscape) and (max-height:520px){
  .table{width:min(72vw,72svh)}
- #qr{max-width:min(100%,max(230px,70svh))}
 }
-.photoPick{display:block;position:relative;overflow:hidden;padding:12px;border:1px solid #ffe4a67a;border-radius:14px;cursor:pointer;margin:8px 0}.photoPick input{position:absolute;inset:0;opacity:0;height:100%;margin:0}.photoPick:focus-within{outline:2px solid gold}#cameraTools select{white-space:nowrap;text-overflow:ellipsis}
+#room,#pin{letter-spacing:.13em;font-variant-numeric:tabular-nums;color:#ffdf92}#room{font-size:clamp(34px,11vw,52px);margin:18px auto}#pin{font-size:26px}

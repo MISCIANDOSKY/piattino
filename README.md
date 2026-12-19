@@ -9,8 +9,9 @@ Mazzo di Florixc, [Carte napoletane al completo](https://commons.wikimedia.org/w
 
 Immagini © Banca centrale europea · [Monete](https://www.ecb.europa.eu/euro/coins/common/html/index.it.html) · [Banconote](https://www.ecb.europa.eu/euro/banknotes/current/denominations/html/index.it.html). Le immagini mostrano fino a tre tagli rappresentativi. Fa fede la cifra indicata. Powered by Misciandosky.
 
-## Gioca con amici su Wi-Fi
-Aprire il gioco su ogni dispositivo, poi scegliere Gioca con amici. Una persona crea il tavolo LAN e sceglie Invita con QR. Il secondo giocatore seleziona Entra in partita LAN e scansiona il primo QR. Chi ospita scansiona la risposta. Ripetere per ogni amico prima di iniziare. Non condividere i dati di connessione con estranei.
+## Gioca con amici
+Apri il gioco su entrambi i dispositivi e mantienilo in primo piano. Crea la partita e comunica il codice temporaneo a sei cifre. Gli amici selezionano Entra in partita e inseriscono il codice. Verifica il numero dei partecipanti prima di iniziare. Il codice non autentica le identità.
 
-WebRTC diretto senza servizi di segnalazione, STUN esterni o TURN. Le reti con isolamento dei dispositivi possono impedire la connessione. Tenere il gioco in primo piano. Una disconnessione durante il giro chiude il tavolo. Ogni giro parte dal saldo LAN configurato. Librerie QR e compressione incluse in qr.js, licenze in licenses.txt.
-Chi ospita sceglie la puntata minima in multipli di 0,10 €. Se il piatto scende sotto il minimo si può puntare soltanto tutto il residuo. Si salta chi non ha saldo sufficiente.
+Il dispositivo host gestisce turni, carte e saldi virtuali separati. La puntata minima si imposta in multipli di dieci centesimi. Sotto il minimo si gioca tutto il piatto residuo. Se un partecipante esce durante un giro il tavolo si chiude.
+
+Il multiplayer richiede Internet e usa PeerJS 1.5.5 (licenza in licenses.txt), con segnalazione pubblica PeerJS e servizi STUN/TURN predefiniti. Le connessioni dipendono dalla rete e dalla disponibilità dei servizi. Il singolo continua a funzionare offline.

@@ -157,3 +157,7 @@ html,body,button,input,select,textarea{touch-action:pan-x pan-y}
  #gameView #app .table .seat.named{font-size:min(15px,5cqw,calc(var(--space)*1cqw / var(--letters)));padding:3px 6px}
  #gameView #app:has(.leaveTable) #myNick{font-size:min(15px,1.8cqw)}
 }
+
+/* Evita selezioni involontarie durante il gioco. */
+html,body,body *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+body input,body textarea,body [contenteditable="true"],body #room{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}

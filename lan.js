@@ -33,8 +33,8 @@ const lan=(()=>{
  }
  function lobby(){
   clearTimeout(timeout)
-  app.innerHTML='<small>Sei G'+(me+1)+' · Codice tavolo</small><h2 id="room">'+code+'</h2><strong>'+state.n+' / '+state.limit+' giocatori</strong><p id="roster"></p><p>Ingresso '+money(state.ante)+' · Minimo '+money(state.minimum)+' · Saldo '+money(state.stack)+'</p>'+
-   (host?'<p>Comunica il codice solo ai tuoi amici.</p>'+(state.n>1?btn('start','Inizia partita','gold'):'<p>In attesa di un amico…</p>'):'<p>In attesa che G1 avvii la partita…</p>')+btn('leave','Lascia tavolo','link')
+  app.innerHTML='<small>Codice tavolo</small><h2 id="room">'+code+'</h2><strong>'+state.n+' / '+state.limit+' giocatori</strong><p id="roster"></p><p>Ingresso '+money(state.ante)+' · Minimo '+money(state.minimum)+' · Saldo '+money(state.stack)+'</p>'+
+   (host?'<p>Comunica il codice solo ai tuoi amici.</p>'+(state.n>1?btn('start','Inizia partita','gold'):'<p>In attesa di un amico…</p>'):'<p>In attesa dell’avvio della partita…</p>')+btn('leave','Lascia tavolo','link')
   el('roster').textContent=state.players.map((n,i)=>n+(i===me?' (tu)':'')).join(' · ')
  }
  function leave(){if(confirm('Uscire e chiudere il tavolo per tutti?'))exit()}
@@ -111,7 +111,7 @@ const lan=(()=>{
  }
  function send(p,obj){if(p.ch.open)p.ch.send(obj)}
  function sync(){
-  state.players=[state.players[0],...peers.map((p,i)=>p.nick||'G'+(i+2))]
+  state.players=[state.players[0],...peers.map((p,i)=>p.nick||'Ospite '+(i+2))]
   peers.forEach((p,i)=>send(p,{id:i+1,state}))
   if(state.bal)render();else lobby()
  }
@@ -122,7 +122,7 @@ const lan=(()=>{
    if(!s||![s.n,msg.id,s.seq,s.ante,s.minimum,s.stack].every(Number.isSafeInteger)||s.minimum<10||s.minimum%10||s.n<2||s.n>15||msg.id<1||msg.id>=s.n)return
    if(s.bal&&(!Array.isArray(s.bal)||s.bal.length!==s.n||![...s.bal,s.pot,s.turn].every(Number.isSafeInteger)||s.turn<0||s.turn>=s.n))return
    if(s.last&&(![s.last.i,s.last.b,s.last.by].every(Number.isSafeInteger)||s.last.i<0||s.last.i>39||s.last.by<0||s.last.by>=s.n))return
-   s.players=Array.from({length:s.n},(_,i)=>cleanNick(s.players?.[i])||'G'+(i+1))
+   s.players=Array.from({length:s.n},(_,i)=>cleanNick(s.players?.[i])||'Ospite '+(i+1))
    me=msg.id;state=s
    clearTimeout(timeout)
    if(state.bal)render();else lobby()
@@ -152,13 +152,16 @@ const lan=(()=>{
   const s=state,l=s.last
   count=s.n;pot=s.pot;turn=l?l.by:s.turn
   const floor=Math.min(s.minimum,pot),mine=s.bal[me],limit=Math.min(pot,mine)
-  app.innerHTML='<div class="row"><div><small>Piatto</small><strong>'+money(pot)+'</strong></div><div><small>Tu · G'+(me+1)+'</small><strong>'+money(mine)+'</strong></div></div><div class="table">'+seats()+'<div class="board" id="board">'+(l?card(l.i):'<span class="card back"></span>')+'</div><div class="stake" id="stake"></div></div><div id="result" aria-live="polite"></div><div id="controls"></div>'+btn('leave','Lascia tavolo','link')
+  app.innerHTML='<div class="row"><div><small>Piatto</small><strong>'+money(pot)+'</strong></div><div><small><span id="myNick"></span></small><strong>'+money(mine)+'</strong></div></div><div class="table">'+seats()+'<div class="board" id="board">'+(l?card(l.i):'<span class="card back"></span>')+'</div><div class="stake" id="stake"></div></div><div id="result" aria-live="polite"></div><div id="controls"></div>'+btn('leave','Lascia tavolo','link')
+  el('myNick').textContent=s.players[me]
   for(let i=0;i<count;i++){
    const seat=el('s'+i)
    seat.title=s.players[i]
-   const chars=Array.from(seat.title)
-   seat.textContent=i===me?'Tu':chars.length>6?chars.slice(0,5).join('')+'…':seat.title
-   if(i!==me&&chars.length>4)seat.style.fontSize='2.9cqw'
+   seat.textContent=seat.title
+   seat.classList.add('named')
+   if(i===me)seat.classList.add('mine')
+   if(count>9)seat.classList.add('crowded')
+   for(let size=4;size>1.8&&seat.scrollHeight>seat.clientHeight+1;size-=0.2)seat.style.fontSize=size+'cqw'
    el('s'+i).classList.toggle('active',!s.done&&i===s.turn)
   }
   if(l){
@@ -169,7 +172,7 @@ const lan=(()=>{
    el('result').textContent=s.players[l.by]+' · '+el('board').firstChild.ariaLabel+' · '+(win?'+':'−')+money(l.b)
   }else cash(floor)
   const c=el('controls')
-  if(s.done){c.innerHTML=(pot?'Nessun saldo copre la puntata':'Piatto svuotato')+(host?btn('start','Nuovo giro · Ripristina saldi','gold'):' · Attendi G1');return}
+  if(s.done){c.innerHTML=(pot?'Nessun saldo copre la puntata':'Piatto svuotato')+(host?btn('start','Nuovo giro · Ripristina saldi','gold'):' · Attendi il nuovo giro');return}
   if(s.turn!==me){c.textContent='Tocca a '+s.players[s.turn]+' · Minimo '+money(floor);return}
   c.innerHTML='<form id="lanbet"><label>Tocca a te · '+(pot<s.minimum?'Solo piattino':'Minimo '+money(floor))+'<input id="amount" type="number" inputmode="decimal" min="'+floor/100+'" step=".10" required max="'+limit/100+'" value="'+(floor/100).toFixed(2)+'"></label><div class="row"><button class="gold">Punta</button><button type="button" id="all" '+(mine<pot?'disabled':'')+'>Piattino</button></div></form>'
   el('all').onclick=()=>wager(pot)

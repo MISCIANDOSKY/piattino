@@ -27,3 +27,14 @@ function transfer(value,win){
  if(!matchMedia('(prefers-reduced-motion: reduce)').matches)
  stake.animate(win?[near,near,far]:[far,near,near],{duration:950,easing:'ease-in-out'})
 }
+
+const view=document.getElementById('gameView')
+function toggleView(){
+ view.classList.toggle('turned')
+ el('rotate').textContent=view.classList.contains('turned')?'↺ Ripristina':'↻ Ruota'
+ view.scrollTop=0
+ window.scrollTo(0,0)
+}
+new MutationObserver(()=>{
+ if(!app.querySelector('.table')&&view.classList.contains('turned'))toggleView()
+}).observe(app,{childList:true})

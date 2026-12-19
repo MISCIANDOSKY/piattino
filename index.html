@@ -21,8 +21,8 @@ p{line-height:1.55}label{display:block;margin:18px 0 6px}option{background:#053d
 strong{font: bold 27px Georgia;display:block;margin-top:6px}
 #result{min-height:50px;margin:6px 0;font-weight:bold}footer{opacity:.8;font-size:13px;margin-top:14px}
 dialog{background:#073e35;color:ivory;border:1px solid #e7bd72;border-radius:18px;width:min(88vw,390px);padding:24px}dialog::backdrop{background:#001b18bb}
-</style><link rel="stylesheet" href="table.css"><script src="table.js"></script>
-<button id="profile" onclick="profile()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="7" r="4"/><path d="M4 22v-3a8 7 0 0 1 16 0v3"/></svg>Profilo</button><main id="app"></main><dialog id="modal"><div id="info"></div><form method="dialog"><button class="gold">Chiudi</button></form></dialog>
+</style><link rel="stylesheet" href="table.css"><script defer src="table.js"></script>
+<div id="gameView"><button id="rotate" onclick="toggleView()">↻ Ruota</button><button id="profile" onclick="profile()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="7" r="4"/><path d="M4 22v-3a8 7 0 0 1 16 0v3"/></svg>Profilo</button><main id="app"></main></div><dialog id="modal"><div id="info"></div><form method="dialog"><button class="gold">Chiudi</button></form></dialog>
 <script>
 const el=id=>document.getElementById(id), app=el('app')
 const money=c=>(c/100).toLocaleString('it-IT',{style:'currency',currency:'EUR'})
@@ -94,6 +94,7 @@ function draw(b){
 home()
 </script><script src="profile.js">
 </script><script src="peerjs.min.js"></script><script src="lan.js"></script></html>
+
 
 
 

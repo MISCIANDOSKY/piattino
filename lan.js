@@ -34,7 +34,7 @@ const lan=(()=>{
  function lobby(){
   clearTimeout(timeout)
   app.innerHTML='<small>Codice tavolo</small><h2 id="room">'+code+'</h2><strong>'+state.n+' / '+state.limit+' giocatori</strong><p id="roster"></p><p>Ingresso '+money(state.ante)+' · Minimo '+money(state.minimum)+' · Saldo '+money(state.stack)+'</p>'+
-   (host?'<p>Comunica il codice solo ai tuoi amici.</p>'+(state.n>1?btn('start','Inizia partita','gold'):'<p>In attesa di un amico…</p>'):'<p>In attesa dell’avvio della partita…</p>')+btn('leave','Lascia tavolo','link')
+   (host?'<p>Comunica il codice solo ai tuoi amici.</p>'+(state.n>1?btn('start','Inizia partita','gold'):'<p>In attesa di un amico…</p>'):'<p>In attesa dell’avvio della partita…</p>')+btn('leave','Lascia tavolo','link leaveTable')
   el('roster').textContent=state.players.map((n,i)=>n+(i===me?' (tu)':'')).join(' · ')
  }
  function leave(){if(confirm('Uscire e chiudere il tavolo per tutti?'))exit()}
@@ -152,7 +152,7 @@ const lan=(()=>{
   const s=state,l=s.last
   count=s.n;pot=s.pot;turn=l?l.by:s.turn
   const floor=Math.min(s.minimum,pot),mine=s.bal[me],limit=Math.min(pot,mine)
-  app.innerHTML='<div class="row"><div><small>Piatto</small><strong>'+money(pot)+'</strong></div><div><small><span id="myNick"></span></small><strong>'+money(mine)+'</strong></div></div><div class="table">'+seats()+'<div class="board" id="board">'+(l?card(l.i):'<span class="card back"></span>')+'</div><div class="stake" id="stake"></div></div><div id="result" aria-live="polite"></div><div id="controls"></div>'+btn('leave','Lascia tavolo','link')
+  app.innerHTML='<div class="row"><div><small>Piatto</small><strong>'+money(pot)+'</strong></div><div><small><span id="myNick"></span></small><strong>'+money(mine)+'</strong></div></div><div class="table">'+seats()+'<div class="board" id="board">'+(l?card(l.i):'<span class="card back"></span>')+'</div><div class="stake" id="stake"></div></div><div id="result" aria-live="polite"></div><div id="controls"></div>'+btn('leave','Lascia tavolo','link leaveTable')
   el('myNick').textContent=s.players[me]
   for(let i=0;i<count;i++){
    const seat=el('s'+i)
@@ -173,13 +173,14 @@ const lan=(()=>{
   }else cash(floor)
   const c=el('controls')
   if(s.done){c.innerHTML=(pot?'Nessun saldo copre la puntata':'Piatto svuotato')+(host?btn('start','Nuovo giro · Ripristina saldi','gold'):' · Attendi il nuovo giro');return}
-  if(s.turn!==me){c.textContent='Tocca a '+s.players[s.turn]+' · Minimo '+money(floor);return}
-  c.innerHTML='<form id="lanbet"><label>Tocca a te · '+(pot<s.minimum?'Solo piattino':'Minimo '+money(floor))+'<input id="amount" type="number" inputmode="decimal" min="'+floor/100+'" step=".10" required max="'+limit/100+'" value="'+(floor/100).toFixed(2)+'"></label><div class="row"><button class="gold">Punta</button><button type="button" id="all" '+(mine<pot?'disabled':'')+'>Piattino</button></div></form>'
+  if(s.turn!==me){c.textContent='Tocca a '+s.players[s.turn];return}
+  c.innerHTML='<form id="lanbet"><label><b class="yourTurn">Tocca a te</b><input id="amount" type="number" inputmode="decimal" min="'+floor/100+'" step=".10" required max="'+limit/100+'" value="'+(floor/100).toFixed(2)+'"></label><div class="row"><button class="gold">Punta</button><button type="button" id="all" '+(mine<pot?'disabled':'')+'>Piattino</button></div></form>'
   el('all').onclick=()=>wager(pot)
   el('amount').oninput=e=>{if(e.target.validity.valid)cash(Math.round(e.target.value*100))}
   el('lanbet').onsubmit=e=>{e.preventDefault();wager(Math.round(el('amount').value*100))}
  }
  return {menu,roomMenu,soon,create,join,start,exit,leave}
 })()
+
 
 

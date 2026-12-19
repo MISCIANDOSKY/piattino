@@ -71,3 +71,22 @@ body:has(.turned){overflow:hidden}
  #result{min-height:34px;margin:4px 0}
 }
 @media(orientation:portrait){#gameView.turned{padding-top:40px}.turned #app{padding:0;align-content:center}.turned #app .table{width:min(37dvh,63dvw,520px);margin:18px auto}.turned #app:after{margin-top:3px}}
+.yourTurn{color:#ffda69;font-weight:800;font-size:17px}
+#app:has(.table)>.leaveTable,#app:has(.table)::after{justify-self:end;text-align:right;width:auto;margin-left:auto;margin-right:0}
+#app:has(.table)>.leaveTable{display:block;padding:5px 0;margin-bottom:0}
+#app:has(.table)::after{margin-top:4px}
+html:has(#gameView.turned),body:has(#gameView.turned){overflow:clip;overscroll-behavior:none}
+#gameView.turned{inset:0 auto auto 0;transform-origin:top left;transform:translateX(100vw) rotate(90deg);width:100vh;width:100dvh;height:100vw;max-width:none;overflow-x:hidden;overflow-y:auto}
+@media(orientation:portrait){
+ #gameView.turned{padding-top:55px;padding-bottom:8px}
+ #gameView.turned #app:has(.table){width:100%;max-width:1080px;grid-template-columns:minmax(0,51fr) minmax(0,47fr);grid-template-rows:auto auto 1fr auto auto;min-height:calc(100vw - 63px);align-content:stretch;gap:0 2%}
+ #gameView.turned #app .table{grid-row:1/6;width:min(36vh,61vw,510px);margin:16px auto}
+ #gameView.turned #app>.leaveTable{grid-row:4}
+ #gameView.turned #app:has(.leaveTable)::after{grid-row:5}
+ #gameView.turned #app>*{min-width:0}
+ #gameView.turned #app #controls{align-self:center}
+}
+@media(orientation:landscape){
+ #gameView:not(.turned) #app:has(.leaveTable){grid-template-rows:auto auto 1fr auto auto;min-height:calc(100svh - 55px);padding-top:24px}
+ #gameView:not(.turned) #app:has(.leaveTable) .table{grid-row:1/6}
+}

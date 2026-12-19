@@ -1,0 +1,8 @@
+# Piattino
+[Gioca online](https://misciandosky.github.io/piattino/)
+
+PWA in italiano con crediti virtuali, un giocatore e da 1 a 14 avversari automatici. Ingresso uguale per tutti. Le puntate vanno da un centesimo al valore del piatto. Da 1 a 5 si versa, da 6 a 10 si ritira. Il mazzo viene rimescolato dopo 40 estrazioni. Ogni giro termina a piatto vuoto.
+
+Per giocare offline apri il sito una volta connesso e installalo dal menu del browser. Per sviluppo locale usa un server HTTP statico su localhost.
+
+Mazzo di Florixc, [Carte napoletane al completo](https://commons.wikimedia.org/wiki/File:Carte_napoletane_al_completo.jpg), pubblico dominio. Le singole carte sono visualizzate tramite CSS.

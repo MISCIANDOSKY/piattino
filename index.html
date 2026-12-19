@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="it"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#043e36">
+<title>Piattino · Carte napoletane</title><link rel="manifest" href="app.webmanifest"><link rel="icon" href="192.png">
+<style>
+*{box-sizing:border-box}body{margin:0;text-align:center;color:#fff4d8;background:radial-gradient(ellipse at 50% 40%,#117561,#06493f 54%,#012922);font:16px system-ui;min-height:100svh;display:grid;place-items:center}
+body:before,body:after{content:"";position:fixed;inset:12px;border:1px solid #edcd7855;border-radius:26px;pointer-events:none}
+body:after{inset:18px;border-radius:21px;border-color:#edcd7826}
+main{width:min(90vw,410px);padding:36px 8px}h1,h2{font:bold clamp(64px,17vw,96px)/1 Georgia;margin:8px 0 20px;letter-spacing:-.06em;text-shadow:0 4px #03372d,0 8px 14px #0029}
+h2{font-size:40px;letter-spacing:-.04em}small{display:block;color:#ffda8b;font:bold 12px system-ui;letter-spacing:2.6px;text-transform:uppercase}
+.fan{height:2.21em;font-size:min(27vw,122px,16vh);position:relative;margin:0 auto 15px}
+.card{display:block;width:1em;height:1.72em;background:#fff;border-radius:.09em;box-shadow:0 6px 12px #0019,0 2px #cdb875;overflow:hidden;border:.038em solid ivory;margin:auto}
+.face{display:block;height:100%;background:url(mazzo.jpg) no-repeat;background-size:1081.08% 420.77%;filter:sepia(.16)}
+.fan .card{position:absolute;top:.06em;left:calc(50% - .5em);transform-origin:50% 125%;transform:rotate(var(--r))}
+button,input,select{font:bold 17px system-ui;border-radius:14px;padding:14px;width:100%;color:inherit;background:#032d2980;border:1px solid #ffe4a67a;margin:6px 0;text-align:center;cursor:pointer}
+button:hover{filter:brightness(1.13)}button:active{transform:translateY(2px)}
+.gold{background:linear-gradient(#ffe49d,#efb645);border-color:#ffde85;color:#342312;box-shadow:0 4px #ad6d1d,0 8px 20px #0003;margin-bottom:12px}
+.link{border:none;background:none;color:#f8e4ba;font-size:14px;text-decoration:underline;text-underline-offset:4px}
+p{line-height:1.55}label{display:block;margin:18px 0 6px}option{background:#053d34}
+.row{display:flex;align-items:center;gap:12px;justify-content:space-between}.row>*{flex:1;min-width:0}
+.board{font-size:min(32vw,136px,18vh);margin:18px auto}.back{background:repeating-linear-gradient(45deg,#923428 0 4px,#cd7660 4px 6px);outline:2px solid ivory;outline-offset:-10px}
+strong{font: bold 27px Georgia;display:block;margin-top:6px}
+#result{min-height:50px;margin:6px 0;font-weight:bold}footer{opacity:.8;font-size:13px;margin-top:14px}
+dialog{background:#073e35;color:ivory;border:1px solid #e7bd72;border-radius:18px;width:min(88vw,390px);padding:24px}dialog::backdrop{background:#001b18bb}
+</style>
+<main id="app"></main><dialog id="modal"><div id="info"></div><form method="dialog"><button class="gold">Chiudi</button></form></dialog>
+<script>
+const el=id=>document.getElementById(id), app=el('app')
+const money=c=>(c/100).toLocaleString('it-IT',{style:'currency',currency:'EUR'})
+const names=['Asso','Due','Tre','Quattro','Cinque','Sei','Sette','Fante','Cavallo','Re']
+function card(i,r=0){
+ const s=Math.floor(i/10),n=i%10,x=[0,80,160,240,319,400,481,563,644,724][n],y=[2,137,275,412][s]
+ const name=names[n]+' di '+['denari','coppe','bastoni','spade'][s]
+ return '<span role="img" aria-label="'+name+'" class="card" style="--r:'+r+'deg"><span class="face" style="background-position:'+x/726*100+'% '+y/417*100+'%"></span></span>'
+}
+function show(html){el('info').innerHTML=html;el('modal').showModal()}
+function rules(){show('<h2>Come si gioca</h2><p>Tutti versano lo stesso ingresso. A turno scegli una puntata e scopri una carta.</p><p><b>1–5</b> · Versi la puntata nel piatto.<br><b>6–10</b> · Ritiri la puntata dal piatto.</p><p>Fante vale 8, Cavallo 9 e Re 10. Con <b>Piattino</b> giochi tutto il piatto. Lo svuoti se vinci, lo raddoppi se perdi.</p><p>Quando il piatto è vuoto il giro finisce. Il saldo indica il tuo guadagno o la tua perdita, ingresso compreso.</p>')}
+let count,fee,pot,net,deck,turn,timer,last
+function home(){
+ clearTimeout(timer)
+ app.innerHTML=`<small>✦ &nbsp; Carte napoletane &nbsp; ✦</small><h1>Piattino</h1>
+ <div class="fan">${card(31,-31)}${card(18,31)}${card(22,-16)}${card(6,16)}${card(9)}</div>
+ <button class="gold" onclick="setup()">Gioca adesso</button>
+ <button onclick="show('<h2>Coming soon</h2><p>Presto potrai giocare con i tuoi amici.</p>')">Gioca con amici</button>
+ <button class="link" onclick="rules()">Come si gioca</button><footer>Solo monete virtuali</footer>`
+}
+function setup(){
+ app.innerHTML=`<small>Partita singola</small><h2>Prepara il tavolo</h2>
+ <form id="start"><label>Giocatori al tavolo<select id="players">${Array.from({length:14},(_,i)=>'<option value="'+(i+2)+'">'+(i+2)+' · Tu + '+(i+1)+' CPU</option>').join('')}</select></label>
+ <label>Ingresso per persona (€)<input id="fee" type="number" step=".01" min=".01" max="1000000" required value="0.20"></label>
+ <p id="total"></p><button class="gold">Inizia partita</button></form><button class="link" onclick="home()">Indietro</button>`
+ function update(){count=+el('players').value;fee=Math.round(el('fee').value*100);el('total').textContent='Piatto iniziale · '+money(count*fee)}
+ el('start').oninput=update;update();el('start').onsubmit=e=>{e.preventDefault();update();start()}
+}
+function start(){pot=count*fee;net=-fee;deck=[];turn=0;last=fee
+ app.innerHTML=`<div class="row"><div><small>Piatto</small><strong id="pot"></strong></div><div><small>Saldo tuo</small><strong id="net"></strong></div></div>
+ <div class="board" id="board"><span class="card back"></span></div>
+ <div aria-live="polite" id="result">Tocca a te</div><div id="controls"></div>
+ <div class="row"><button class="link" onclick="home()">Esci</button><button class="link" onclick="rules()">Regole</button></div><footer>${count} giocatori · Ingresso ${money(fee)} · Crediti virtuali</footer>`
+ refresh();bet()}
+function refresh(){el('pot').textContent=money(pot);el('net').textContent=money(net)}
+function bet(){
+ el('controls').innerHTML=`<form id="play"><label>Puntata in euro<input id="amount" required type="number" min=".01" step=".01" max="${pot/100}" value="${(Math.min(last,pot)/100).toFixed(2)}"></label>
+ <div class="row"><button class="gold">Punta</button><button type="button" onclick="draw(pot)">Piattino</button></div></form>`
+ el('play').onsubmit=e=>{e.preventDefault();last=Math.round(el('amount').value*100);draw(last)}
+}
+function draw(b){
+ if(!Number.isSafeInteger(b)||b<1||b>pot)return
+ if(!deck.length)deck=Array.from({length:40},(_,i)=>i)
+ const i=deck.splice(Math.floor(Math.random()*deck.length),1)[0],v=i%10+1,delta=v>=6?b:-b
+ pot-=delta;if(!turn)net+=delta
+ refresh();el('board').innerHTML=card(i)
+ el('board').animate([{transform:'scaleX(.1)'},{transform:'scaleX(1)'}],{duration:240})
+ el('result').innerHTML=(turn?'CPU '+turn:'Tu')+' · '+el('board').firstChild.ariaLabel+' ('+v+')<br>'+(delta>0?'+':'−')+money(b)
+ turn=(turn+1)%count
+ if(!pot){el('controls').innerHTML='<p>Piatto svuotato · Giro finito</p><button class="gold" onclick="start()">Nuovo giro</button><button onclick="setup()">Cambia tavolo</button>';return}
+ if(!turn){bet();return}
+ el('controls').innerHTML='<p>Ora gioca CPU '+turn+'…</p><button id="next">Avanti</button>'
+ function next(){clearTimeout(timer);draw(Math.random()<.14?pot:Math.min(pot,fee))}
+ el('next').onclick=next;timer=setTimeout(next,1900)
+}
+home()
+if('serviceWorker' in navigator && location.protocol!='file:')navigator.serviceWorker.register('./sw.js')
+</script></html>

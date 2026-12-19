@@ -64,7 +64,7 @@ const lan=(()=>{
  }
  function lost(p){
   if(p.dead)return
-  if(p===pending){cancel();show('Collegamento non riuscito. Controllate il Wi-Fi e generate un nuovo invito.')}
+  if(p===pending){const reason=p.pc.connectionState==='failed'?'Il browser non ha stabilito il collegamento diretto.':'Tempo di connessione scaduto.';cancel();show(reason+' Crea un nuovo invito oppure prova a invertire i telefoni.')}
   else if(host&&!state.bal){
    p.dead=true;p.pc.close();peers=peers.filter(x=>x!==p);state.n=peers.length+1
    if(!pending)sync()
@@ -130,15 +130,36 @@ const lan=(()=>{
   try{
    if(!host){if(!window.RTCPeerConnection){cancel();show("WebRTC non disponibile.");return}p=pair();p.pc.ondatachannel=e=>connect(p,e.channel)}
    panel('Connessione…','Tieni aperta questa schermata.')
+   // During manual signalling keep ICE open for peer-reflexive candidates.
+   // The host can initiate checks as soon as it reads the answer.
+   if(!host){
+    p.remoteCandidates=sdp.split(/\r?\n/).filter(line=>line.startsWith('a=candidate:')).map(line=>line.slice(2))
+    sdp=sdp.replace(/^a=(?:candidate:.*|end-of-candidates)\r?\n/gm,'')
+    if(!sdp.includes('a=ice-options:trickle'))sdp=sdp.replace(/^a=ice-ufrag:/m,'a=ice-options:trickle\r\na=ice-ufrag:')
+   }
    await p.pc.setRemoteDescription({type:host?'answer':'offer',sdp})
    if(!host){
     const data=await local(p,await p.pc.createAnswer())
     if(p!==pending)return
     panel('QR di risposta','Fai scansionare questo QR a chi ha creato il tavolo.')
     await display(data)
+    if(p!==pending)return
+    el('qr').insertAdjacentHTML('afterend',btn('confirmScan','Il QR è stato letto','gold')+'<p>Se il tavolo non si apre da solo, premi il pulsante dopo la seconda scansione.</p>')
    }
    if(p===pending)timeout=setTimeout(()=>lost(p),90000)
   }catch{if(p===pending){cancel();show('Invito non valido o scaduto. Riprova con un nuovo QR.')}}
+ }
+ async function confirmScan(){
+  const p=pending
+  if(!p||host||!p.remoteCandidates)return
+  panel('Connessione…','Tieni aperta questa schermata.')
+  const list=p.remoteCandidates
+  p.remoteCandidates=null
+  const checks=await Promise.allSettled(list.map(candidate=>p.pc.addIceCandidate({candidate,sdpMLineIndex:0})))
+  if(p!==pending)return
+  if(checks.every(r=>r.status==='rejected'))return lost(p)
+  clearTimeout(timeout)
+  timeout=setTimeout(()=>lost(p),30000)
  }
  let cameraRun=0
  function decode(source,w,h){
@@ -263,6 +284,6 @@ const lan=(()=>{
   el('amount').oninput=e=>{if(e.target.validity.valid)cash(Math.round(e.target.value*100))}
   el('lanbet').onsubmit=e=>{e.preventDefault();wager(Math.round(el('amount').value*100))}
  }
- return {menu,create,join,invite,start,scan,photo,paste,cancel,exit,leave}
+ return {menu,create,join,invite,start,confirmScan,scan,photo,paste,cancel,exit,leave}
 })()
 

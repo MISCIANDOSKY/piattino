@@ -101,3 +101,4 @@ html:has(#gameView.turned),body:has(#gameView.turned){overflow:clip;overscroll-b
 @media(orientation:landscape){
  #gameView:not(.turned) #app:has(.leaveTable):has(.table){width:100%;max-width:none;padding-right:6px;padding-bottom:4px;min-height:calc(100svh - 46px - env(safe-area-inset-top) - env(safe-area-inset-bottom))}
 }
+html,body,button,input,select,textarea{touch-action:pan-x pan-y}

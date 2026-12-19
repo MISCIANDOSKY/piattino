@@ -38,3 +38,7 @@ function toggleView(){
 new MutationObserver(()=>{
  if(!app.querySelector('.table')&&view.classList.contains('turned'))toggleView()
 }).observe(app,{childList:true})
+document.addEventListener('gesturestart',event=>event.preventDefault(),{passive:false})
+document.addEventListener('touchmove',event=>{
+ if(event.touches.length>1)event.preventDefault()
+},{passive:false})

@@ -12,7 +12,7 @@ h2{font-size:40px;letter-spacing:-.04em}small{display:block;color:#ffda8b;font:b
 .face{display:block;height:100%;background:url(mazzo.jpg) no-repeat;background-size:1081.08% 420.77%;filter:sepia(.16)}
 .fan .card{position:absolute;top:.06em;left:calc(50% - .5em);transform-origin:50% 125%;transform:rotate(var(--r))}
 button,input,select{font:bold 17px system-ui;border-radius:14px;padding:14px;width:100%;color:inherit;background:#032d2980;border:1px solid #ffe4a67a;margin:6px 0;text-align:center;cursor:pointer}
-button:hover{filter:brightness(1.13)}button:active{transform:translateY(2px)}
+button:disabled{opacity:.5;cursor:default}strong{font-size:clamp(16px,5vw,25px)!important}button:hover{filter:brightness(1.13)}button:active{transform:translateY(2px)}
 .gold{background:linear-gradient(#ffe49d,#efb645);border-color:#ffde85;color:#342312;box-shadow:0 4px #ad6d1d,0 8px 20px #0003;margin-bottom:12px}
 .link{border:none;background:none;color:#f8e4ba;font-size:14px;text-decoration:underline;text-underline-offset:4px}
 p{line-height:1.55}label{display:block;margin:18px 0 6px}option{background:#053d34}
@@ -33,41 +33,52 @@ function card(i,r=0){
  return '<span role="img" aria-label="'+name+'" class="card" style="--r:'+r+'deg"><span class="face" style="background-position:'+x/726*100+'% '+y/417*100+'%"></span></span>'
 }
 function show(html){el('info').innerHTML=html;el('modal').showModal()}
-function rules(){show('<h2>Come si gioca</h2><p>Tutti versano lo stesso ingresso. A turno scegli una puntata e scopri una carta.</p><p><b>1–5</b> · Versi la puntata nel piatto.<br><b>6–10</b> · Ritiri la puntata dal piatto.</p><p>Fante vale 8, Cavallo 9 e Re 10. Con <b>Piattino</b> giochi tutto il piatto. Lo svuoti se vinci, lo raddoppi se perdi.</p><p>Quando il piatto è vuoto il giro finisce. Il saldo indica il tuo guadagno o la tua perdita, ingresso compreso.</p>')}
-let count,fee,pot,net,deck,turn,timer,last
+function rules(){show('<h2>Come si gioca</h2><p>Tutti versano lo stesso ingresso. A turno scegli una puntata e scopri una carta.</p><p><b>1–5</b> · Versi la puntata nel piatto.<br><b>6–10</b> · Ritiri la puntata dal piatto.</p><p>Fante vale 8, Cavallo 9 e Re 10. Con <b>Piattino</b> giochi tutto il piatto. Lo svuoti se vinci, lo raddoppi se perdi.</p><p>Quando il piatto è vuoto il giro finisce. Ingresso e puntate sono multipli di 0,10 €. Puoi puntare fino al minore tra saldo e piatto. Se esci, il saldo aggiornato resta salvato sul dispositivo.</p>')}
+let count,fee,pot,deck,turn,timer,last,wallet=1000
+try{wallet=Number(localStorage.getItem('wallet')??1000)}catch{}
+function save(value){
+ wallet=value
+ try{localStorage.setItem('wallet',String(wallet))}catch{}
+}
+function funds(){
+ show('<h2>Portafoglio</h2><form id="funds"><label>Saldo virtuale in euro<input id="cash" type="number" step=".10" min=".10" required max="10000000" value="'+(Math.max(wallet,10)/100).toFixed(2)+'"></label><button class="gold">Salva saldo</button></form>')
+ el('funds').onsubmit=e=>{e.preventDefault();save(Math.round(el('cash').value*100));el('modal').close();home()}
+}
 function home(){
  clearTimeout(timer)
  app.innerHTML=`<small>✦ &nbsp; Carte napoletane &nbsp; ✦</small><h1>Piattino</h1>
  <div class="fan">${card(31,-31)}${card(18,31)}${card(22,-16)}${card(6,16)}${card(9)}</div>
  <button class="gold" onclick="setup()">Gioca adesso</button>
  <button onclick="show('<h2>Coming soon</h2><p>Presto potrai giocare con i tuoi amici.</p>')">Gioca con amici</button>
- <button class="link" onclick="rules()">Come si gioca</button><footer>Solo monete virtuali</footer>`
+ <button onclick="funds()">Portafoglio · ${money(wallet)} ✎</button><button class="link" onclick="rules()">Come si gioca</button><footer>Solo monete virtuali</footer>`
 }
 function setup(){
+ if(wallet<10)return funds()
  app.innerHTML=`<small>Partita singola</small><h2>Prepara il tavolo</h2>
  <form id="start"><label>Giocatori al tavolo<select id="players">${Array.from({length:14},(_,i)=>'<option value="'+(i+2)+'">'+(i+2)+' · Tu + '+(i+1)+' CPU</option>').join('')}</select></label>
- <label>Ingresso per persona (€)<input id="fee" type="number" step=".01" min=".01" max="1000000" required value="0.20"></label>
- <p id="total"></p><button class="gold">Inizia partita</button></form><button class="link" onclick="home()">Indietro</button>`
+ <label>Ingresso per persona (€) · Min. 0,10<input id="fee" type="number" step=".10" min=".10" max="${wallet/100}" required value="${(Math.min(wallet,fee||20)/100).toFixed(2)}"></label>
+ Portafoglio · ${money(wallet)}<p id="total"></p><button class="gold">Inizia partita</button></form><button class="link" onclick="home()">Indietro</button>`
  function update(){count=+el('players').value;fee=Math.round(el('fee').value*100);el('total').textContent='Piatto iniziale · '+money(count*fee)}
  el('start').oninput=update;update();el('start').onsubmit=e=>{e.preventDefault();update();start()}
 }
-function start(){pot=count*fee;net=-fee;deck=[];turn=0;last=fee
- app.innerHTML=`<div class="row"><div><small>Piatto</small><strong id="pot"></strong></div><div><small>Saldo tuo</small><strong id="net"></strong></div></div>
+function start(){if(wallet<fee)return setup();pot=count*fee;save(wallet-fee);deck=[];turn=0;last=fee
+ app.innerHTML=`<div class="row"><div><small>Piatto</small><strong id="pot"></strong></div><div><small>Portafoglio</small><strong id="net"></strong></div></div>
  <div class="board" id="board"><span class="card back"></span></div>
  <div aria-live="polite" id="result">Tocca a te</div><div id="controls"></div>
  <div class="row"><button class="link" onclick="home()">Esci</button><button class="link" onclick="rules()">Regole</button></div><footer>${count} giocatori · Ingresso ${money(fee)} · Crediti virtuali</footer>`
  refresh();bet()}
-function refresh(){el('pot').textContent=money(pot);el('net').textContent=money(net)}
+function refresh(){el('pot').textContent=money(pot);el('net').textContent=money(wallet)}
 function bet(){
- el('controls').innerHTML=`<form id="play"><label>Puntata in euro<input id="amount" required type="number" min=".01" step=".01" max="${pot/100}" value="${(Math.min(last,pot)/100).toFixed(2)}"></label>
- <div class="row"><button class="gold">Punta</button><button type="button" onclick="draw(pot)">Piattino</button></div></form>`
+ if(wallet<10){el('controls').innerHTML='Credito esaurito<button onclick="home()">Torna al menu</button>';return}
+ el('controls').innerHTML=`<form id="play"><label>Puntata in euro · Scatti da 0,10<input id="amount" required type="number" min=".10" step=".10" max="${Math.min(wallet,pot)/100}" value="${(Math.min(last,pot,wallet)/100).toFixed(2)}"></label>
+ <div class="row"><button class="gold">Punta</button><button type="button" ${wallet<pot?"disabled":""} onclick="draw(pot)">Piattino</button></div></form>`
  el('play').onsubmit=e=>{e.preventDefault();last=Math.round(el('amount').value*100);draw(last)}
 }
 function draw(b){
- if(!Number.isSafeInteger(b)||b<1||b>pot)return
+ if(!Number.isSafeInteger(b)||b<10||b%10||b>pot||(!turn&&b>wallet))return
  if(!deck.length)deck=Array.from({length:40},(_,i)=>i)
  const i=deck.splice(Math.floor(Math.random()*deck.length),1)[0],v=i%10+1,delta=v>=6?b:-b
- pot-=delta;if(!turn)net+=delta
+ pot-=delta;if(!turn)save(wallet+delta)
  refresh();el('board').innerHTML=card(i)
  el('board').animate([{transform:'scaleX(.1)'},{transform:'scaleX(1)'}],{duration:240})
  el('result').innerHTML=(turn?'CPU '+turn:'Tu')+' · '+el('board').firstChild.ariaLabel+' ('+v+')<br>'+(delta>0?'+':'−')+money(b)

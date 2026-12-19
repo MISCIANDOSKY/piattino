@@ -102,3 +102,58 @@ html:has(#gameView.turned),body:has(#gameView.turned){overflow:clip;overscroll-b
  #gameView:not(.turned) #app:has(.leaveTable):has(.table){width:100%;max-width:none;padding-right:6px;padding-bottom:4px;min-height:calc(100svh - 46px - env(safe-area-inset-top) - env(safe-area-inset-bottom))}
 }
 html,body,button,input,select,textarea{touch-action:pan-x pan-y}
+
+/* Tavolo amici a tutta finestra */
+#gameView:has(.leaveTable):has(.table){
+ position:fixed;display:block;inset:0;width:100dvw;height:100dvh;
+ padding:max(58px,calc(env(safe-area-inset-top) + 52px)) max(22px,env(safe-area-inset-right)) max(18px,env(safe-area-inset-bottom)) max(22px,env(safe-area-inset-left));
+ overflow:auto;background:radial-gradient(ellipse at center,#106650,#043c34);container-type:size
+}
+#gameView.turned:has(.leaveTable):has(.table){
+ width:100dvh;height:100dvw;inset:0 auto auto 0;
+ padding:max(53px,calc(46px + env(safe-area-inset-left))) max(27px,env(safe-area-inset-top)) max(18px,env(safe-area-inset-right)) max(27px,env(safe-area-inset-bottom))
+}
+#gameView:has(.leaveTable) #profile,#gameView:has(.leaveTable) #rotate{top:calc(4px + env(safe-area-inset-top))}
+#gameView.turned:has(.leaveTable) #profile,#gameView.turned:has(.leaveTable) #rotate{top:calc(4px + env(safe-area-inset-left))}
+#gameView #app:has(.table):has(.leaveTable){
+ display:grid!important;grid-template-columns:100%!important;
+ grid-template-rows:auto minmax(210px,1fr) auto auto auto auto auto!important;
+ width:100%!important;height:100%;min-height:0!important;max-width:none!important;
+ padding:0!important;gap:4px!important;align-items:center
+}
+#gameView #app:has(.leaveTable)>.row:first-child{grid-area:1/1!important;padding:0!important}
+#gameView #app:has(.leaveTable) .table{
+ grid-area:2/1!important;aspect-ratio:auto;width:80%!important;height:calc(100% - 55px);
+ max-height:82cqw;margin:auto!important;container-type:size
+}
+#gameView #app:has(.leaveTable) #result{grid-area:3/1!important;min-height:0;margin:0}
+#gameView #app:has(.leaveTable) #controls{grid-area:4/1!important;min-height:0}
+#gameView #app #betActions{grid-area:5/1!important;width:100%;justify-self:center;gap:12px}
+#gameView #app #betActions button{min-height:44px;margin:0;padding:8px;font-size:17px}
+#gameView #app:has(.table)>.leaveTable{grid-area:6/1!important;align-self:end;margin:0;padding:4px 0}
+#gameView #app:has(.table):has(.leaveTable)::after{grid-area:7/1!important;margin:0;white-space:nowrap;letter-spacing:.4px;font-size:12px}
+#gameView .table:has(.named) .board{font-size:min(30cqw,39cqh)}
+#gameView .table:has(.named) .cash img{max-height:24cqh;object-fit:contain}
+#gameView .table .seat.named{
+ --space:43;white-space:nowrap;word-break:normal;overflow-wrap:normal;
+ font-size:min(15px,6cqw,calc(var(--space)*1cqw / var(--letters)));
+ width:max-content;height:auto;min-width:16cqw;max-width:none;padding:4px 7px;border-radius:20px;line-height:1.15
+}
+#gameView .table:has(#s4) .seat.named{--space:28}
+#gameView .table .seat.named.crowded{--space:17;padding:3px}
+#myNick{white-space:nowrap;font-size:clamp(10px,2.7cqw,15px)}
+@container (aspect-ratio > 1/1){
+ #gameView #app:has(.table):has(.leaveTable){
+  grid-template-columns:61% 36%!important;column-gap:3%!important;
+  grid-template-rows:auto auto 1fr auto auto!important;min-height:232px!important
+ }
+ #gameView #app:has(.leaveTable) .table{grid-area:1/1/4/2!important;width:86%!important;height:calc(100% - 46px);max-height:none}
+ #gameView #app:has(.leaveTable)>.row:first-child{grid-area:1/2!important;align-self:start;padding-top:6px!important}
+ #gameView #app:has(.leaveTable) #result{grid-area:2/2!important;margin-top:8px}
+ #gameView #app:has(.leaveTable) #controls{grid-area:3/2!important;align-self:center}
+ #gameView #app #betActions{grid-area:4/1/6/2!important;width:90%}
+ #gameView #app:has(.table)>.leaveTable{grid-area:4/2!important}
+ #gameView #app:has(.table):has(.leaveTable)::after{grid-area:5/2!important}
+ #gameView #app .table .seat.named{font-size:min(15px,5cqw,calc(var(--space)*1cqw / var(--letters)));padding:3px 6px}
+ #gameView #app:has(.leaveTable) #myNick{font-size:min(15px,1.8cqw)}
+}

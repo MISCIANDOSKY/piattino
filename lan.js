@@ -161,7 +161,7 @@ const lan=(()=>{
    seat.classList.add('named')
    if(i===me)seat.classList.add('mine')
    if(count>9)seat.classList.add('crowded')
-   for(let size=4;size>1.8&&seat.scrollHeight>seat.clientHeight+1;size-=0.2)seat.style.fontSize=size+'cqw'
+   seat.style.setProperty('--letters',Math.max(5,Array.from(seat.title).length))
    el('s'+i).classList.toggle('active',!s.done&&i===s.turn)
   }
   if(l){
@@ -175,6 +175,10 @@ const lan=(()=>{
   if(s.done){c.innerHTML=(pot?'Nessun saldo copre la puntata':'Piatto svuotato')+(host?btn('start','Nuovo giro · Ripristina saldi','gold'):' · Attendi il nuovo giro');return}
   if(s.turn!==me){c.textContent='Tocca a '+s.players[s.turn];return}
   c.innerHTML='<form id="lanbet"><label><b class="yourTurn">Tocca a te</b><input id="amount" type="number" inputmode="decimal" min="'+floor/100+'" step=".10" required max="'+limit/100+'" value="'+(floor/100).toFixed(2)+'"></label><div class="row"><button class="gold">Punta</button><button type="button" id="all" '+(mine<pot?'disabled':'')+'>Piattino</button></div></form>'
+  const actions=el('lanbet').querySelector('.row')
+  actions.id='betActions'
+  actions.firstElementChild.setAttribute('form','lanbet')
+  c.after(actions)
   el('all').onclick=()=>wager(pot)
   el('amount').oninput=e=>{if(e.target.validity.valid)cash(Math.round(e.target.value*100))}
   el('lanbet').onsubmit=e=>{e.preventDefault();wager(Math.round(el('amount').value*100))}

@@ -1,1 +1,28 @@
-{"name":"Piattino · Carte napoletane","short_name":"Piattino","start_url":"./","display":"standalone","background_color":"#043e36","theme_color":"#043e36","icons":[{"src":"192.png","sizes":"192x192","type":"image/png"},{"src":"512.png","sizes":"512x512","type":"image/png"}]}
+{
+  "name": "Piattino · Carte napoletane",
+  "short_name": "Piattino",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#043e36",
+  "theme_color": "#043e36",
+  "icons": [
+    {
+      "sizes": "192x192",
+      "src": "piattino-192.png",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "sizes": "512x512",
+      "src": "piattino-512.png",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "sizes": "384x384",
+      "src": "piattino-384.png",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
